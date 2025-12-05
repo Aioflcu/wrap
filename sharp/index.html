@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ULTIMATE INSANE YEARLY WRAP — FINAL FORM</title>
+
+<!-- Google font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700;900&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#000007;
+    --neon1:#00f7ff;
+    --neon2:#ff00b8;
+    --accent:#9d00ff;
+    --glass: rgba(255,255,255,0.06);
+    --hud: rgba(0,255,200,0.08);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:linear-gradient(180deg,#000010 0%, #000 60%);
+    color:#e9f6ff;
+    font-family:"Poppins",system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+    overflow-x:hidden;
+  }
+
+  /* ------------- FULLSCREEN LAYERS ------------- */
+  .layer { position:fixed; inset:0; pointer-events:none; }
+  canvas, svg { display:block; width:100%; height:100%; }
+
+  /* ---------- BACKGROUND: SPACE / GALAXY / WARP ---------- */
+  #galaxyCanvas { z-index:0; }
+  #warpCanvas   { z-index:1; mix-blend-mode:screen; opacity:0.6; }
+
+  /* ---------- MATRIX RAIN ---------- */
+  #matrixCanvas { z-index:2; opacity:0.35; filter:blur(0.3px) saturate(130%); }
+
+  /* ---------- SMOKE ---------- */
+  .smokeWrap { z-index:3; pointer-events:none; }
+
+  /* ---------- HUD (SVG) ---------- */
+  .hud { z-index:6; pointer-events:none; }
+
+  /* ---------- GLASS CONTENT / UI ---------- */
+  .app {
+    position:relative;
+    z-index:10;
+    padding:28px;
+    display:flex;
+    gap:18px;
+    align-items:flex-start;
+    min-height:100vh;
+    max-width:1200px;
+    margin:0 auto;
+  }
+
+  /* Sidebar controls */
+  .panel {
+    width:320px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+    border-radius:14px;
+    padding:18px;
+    backdrop-filter: blur(10px) saturate(140%);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.02);
+    border:1px solid rgba(255,255,255,0.04);
+    pointer-events:auto;
+  }
+
+  .panel h3 { font-size:16px; margin-bottom:12px; color:var(--neon1); letter-spacing:0.6px}
+  .row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+  .btn {
+    padding:10px 12px;border-radius:10px;background:linear-gradient(90deg,var(--neon1),var(--neon2));
+    color:#001; font-weight:700; cursor:pointer; border:none; box-shadow:0 6px 18px rgba(0,0,0,0.6);
+  }
+  .ghost { background:transparent;border:1px solid rgba(255,255,255,0.06); color:#eafcff; padding:8px 10px; border-radius:10px; cursor:pointer }
+  .tint { background:linear-gradient(90deg, rgba(0,255,200,0.06), rgba(255,0,200,0.06)); padding:8px;border-radius:10px }
+
+  .toggle{display:flex;gap:8px;align-items:center}
+  .small{font-size:13px;color:#dfefff}
+
+  /* ------------- MAIN CARD ------------- */
+  .main {
+    flex:1;
+    min-height:80vh;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:16px;
+    padding:24px;
+    backdrop-filter: blur(8px) saturate(120%);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    pointer-events:auto;
+    border:1px solid rgba(255,255,255,0.03);
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* neon title area */
+  .wrapTitle {
+    text-align:center;
+    margin-bottom:8px;
+    transform-style:preserve-3d;
+  }
+  .wrapTitle h1{
+    font-weight:900;
+    font-size:44px;
+    background:linear-gradient(90deg,var(--neon2),var(--neon1),#ffd900);
+    -webkit-background-clip:text;color:transparent;
+    text-shadow:0 0 14px rgba(0,255,200,0.14),0 0 36px rgba(255,0,200,0.07);
+    animation: titleSpin 10s linear infinite;
+    display:inline-block;
+    padding:6px 18px;
+    border-radius:10px;
+    transform-origin:center;
+  }
+  @keyframes titleSpin {
+    0%{transform: rotateY(0deg) rotateX(0deg) scale(1)}
+    50%{transform: rotateY(30deg) rotateX(6deg) scale(1.03)}
+    100%{transform: rotateY(0deg) rotateX(0deg) scale(1)}
+  }
+
+  .subtitle { text-align:center; color:#cfefff; margin-bottom:18px; opacity:0.9 }
+
+  /* ------------- GLASS SECTIONS: content blocks ------------- */
+  .cardGrid { display:grid; grid-template-columns: 1fr 1fr; gap:18px; align-items:start; }
+  .card {
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:12px; padding:16px; border:1px solid rgba(255,255,255,0.03);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    transform-style:preserve-3d; transition:transform 0.35s ease;
+  }
+  .card:hover { transform: translateY(-8px) rotateY(6deg); box-shadow:0 24px 60px rgba(0,0,0,0.6) }
+
+  .card h4 { color:var(--neon1); margin-bottom:8px; font-size:15px }
+  .card p { color:#dbeeff; font-size:14px; line-height:1.4 }
+
+  /* ------------- 3D CUBES (floating) ------------- */
+  .cubeWrap { position:absolute; inset:auto 12px 12px auto; width:220px; height:220px; z-index:8; pointer-events:none }
+  .cube {
+    width:60px; height:60px; position:absolute; left:20%; top:10%;
+    transform-style:preserve-3d; animation: cubeFloat 8s infinite linear;
+  }
+  .cube .face{
+    position:absolute; inset:0; border-radius:6px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.2));
+    border:1px solid rgba(255,255,255,0.04); box-shadow:0 6px 24px rgba(0,0,0,0.6);
+    display:flex; align-items:center; justify-content:center; color:#e7ffff;
+    font-size:12px;
+    -webkit-backface-visibility:hidden; backface-visibility:hidden;
+  }
+  .cube .f1{ transform: translateZ(30px) }
+  .cube .f2{ transform: rotateY(90deg) translateZ(30px) }
+  .cube .f3{ transform: rotateY(180deg) translateZ(30px) }
+  .cube .f4{ transform: rotateY(-90deg) translateZ(30px) }
+  .cube .f5{ transform: rotateX(90deg) translateZ(30px) }
+  .cube .f6{ transform: rotateX(-90deg) translateZ(30px) }
+
+  @keyframes cubeFloat {
+    0%{ transform: rotateX(0deg) rotateY(0deg) translateY(0) translateX(0) }
+    50%{ transform: rotateX(40deg) rotateY(120deg) translateY(-18px) translateX(10px) }
+    100%{ transform: rotateX(0deg) rotateY(360deg) translateY(0) translateX(0) }
+  }
+
+  /* ------------- MATRIX RAIN small panel overlay ------------- */
+  .matrixPanel {
+    position:absolute; right:20px; top:20px; width:150px; height:220px; border-radius:10px;
+    overflow:hidden; backdrop-filter: blur(6px); border:1px solid rgba(0,255,200,0.06);
+    background:linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.2)); z-index:12;
+    display:flex;flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:10px;
+    pointer-events:auto;
+  }
+  .matrixPanel small{ color:#9ef9e6; font-weight:700; letter-spacing:1px }
+  .matrixPanel .stat{ color:#bfffe9; font-size:12px }
+
+  /* ---------- LIGHTNING BORDER ---------- */
+  .main::after{
+    content:"";
+    position:absolute; inset:0; border-radius:16px; pointer-events:none;
+    box-shadow: 0 0 120px rgba(157,0,255,0.06), inset 0 0 30px rgba(0,255,200,0.02);
+    border: 2px solid transparent;
+    background-image: linear-gradient(transparent, transparent), linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.0));
+    z-index:2;
+  }
+
+  /* lightning strike (animated border) */
+  .lightning {
+    position:absolute; inset:-2px; border-radius:16px; pointer-events:none;
+    background: conic-gradient(from 0deg, rgba(255,0,200,0.06), rgba(0,255,200,0.05), rgba(255,255,0,0.03));
+    mix-blend-mode:screen; opacity:0.35; animation: lightning 6s linear infinite;
+    z-index:4;
+  }
+  @keyframes lightning {
+    0%{ filter: hue-rotate(0deg) blur(0px); transform: rotate(0deg) }
+    50%{ filter: hue-rotate(120deg) blur(2px); transform: rotate(2deg) }
+    100%{ filter: hue-rotate(0deg) blur(0px); transform: rotate(0deg) }
+  }
+
+  /* -------- HOLOGRAM SCAN -------- */
+  .holoScan {
+    position:absolute; left:0; right:0; top:0; height:100%;
+    background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(0,255,200,0.02));
+    mix-blend-mode: overlay; pointer-events:none; z-index:7; opacity:0.12;
+    animation: holo 8s linear infinite;
+    transform-origin:center;
+  }
+  @keyframes holo {
+    0%{ transform: translateY(-120%) skewY(-6deg) }
+    50%{ transform: translateY(40%) skewY(6deg) }
+    100%{ transform: translateY(120%) skewY(-6deg) }
+  }
+
+  /* ---------- PERF CONTROL BADGE ---------- */
+  .perf {
+    position:fixed; right:12px; bottom:12px; z-index:60; pointer-events:auto;
+    background:rgba(0,0,0,0.6); padding:8px 10px; border-radius:10px; color:#bff; border:1px solid rgba(255,255,255,0.03)
+  }
+
+  /* tiny helpers */
+  .muted{ color:#cde9ff; opacity:0.85 }
+  .sep{height:8px}
+  .rowBetween{display:flex;justify-content:space-between;align-items:center}
+  .input{width:100%; padding:8px; border-radius:8px; border:1px solid rgba(255,255,255,0.04); background:rgba(255,255,255,0.01); color:#def}
+
+  /* responsive */
+  @media (max-width:980px){
+    .app{flex-direction:column;padding:18px}
+    .panel{width:100%}
+    .cardGrid{grid-template-columns:1fr}
+  }
+
+</style>
+</head>
+
+<body>
+
+  <!-- ------------------ CANVASES / LAYERS ------------------ -->
+  <div class="layer" id="galaxyLayer"><canvas id="galaxyCanvas"></canvas></div>
+  <div class="layer" id="warpLayer"><canvas id="warpCanvas"></canvas></div>
+  <div class="layer" id="matrixLayer"><canvas id="matrixCanvas"></canvas></div>
+
+  <!-- smoke via CSS + canvas-->
+  <div class="layer smokeWrap" id="smokeLayer"></div>
+
+  <!-- HUD overlay (SVG) -->
+  <div class="layer hud" aria-hidden="true">
+    <svg viewBox="0 0 1440 800" preserveAspectRatio="none" style="width:100%;height:100%">
+      <g fill="none" stroke="rgba(0,255,200,0.06)" stroke-width="1.2">
+        <!-- circular scan -->
+        <circle cx="1200" cy="120" r="80" />
+        <circle cx="1200" cy="120" r="110" stroke-dasharray="6 8" />
+        <path d="M100 700 L300 700 L350 730 L100 730Z" fill="rgba(157,0,255,0.02)"></path>
+        <!-- HUD lines -->
+        <path d="M40 60 H480" />
+        <path d="M40 90 H480" />
+        <rect x="30" y="52" width="30" height="30" rx="4" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- matrix small panel -->
+  <div class="matrixPanel" id="matrixPanel">
+    <small>MATRIX FEED</small>
+    <div class="stat" id="matrixStat">INIT</div>
+    <div class="sep"></div>
+    <button class="ghost" id="blastConfettiBtn">Blast Confetti</button>
+  </div>
+
+  <!-- 3D floating cubes -->
+  <div class="cubeWrap" id="cubeWrap">
+    <!-- we'll populate cubes in JS -->
+  </div>
+
+  <!-- main UI -->
+  <div class="app">
+
+    <!-- PANEL: Controls + AI choices -->
+    <aside class="panel" id="controlPanel">
+      <h3>⚙️ CONTROLS & AI</h3>
+
+      <div class="rowBetween small">
+        <div class="small">Performance</div>
+        <select id="perfSelect" class="input" style="width:120px">
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <div class="sep"></div>
+
+      <div>
+        <div class="small">Effects</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+          <button class="ghost" data-toggle="matrix" onclick="toggleEffect('matrix')">Matrix</button>
+          <button class="ghost" data-toggle="warp" onclick="toggleEffect('warp')">Warp</button>
+          <button class="ghost" data-toggle="galaxy" onclick="toggleEffect('galaxy')">Galaxy</button>
+          <button class="ghost" data-toggle="smoke" onclick="toggleEffect('smoke')">Smoke</button>
+          <button class="ghost" data-toggle="cubes" onclick="toggleEffect('cubes')">Cubes</button>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div>
+        <div class="small">AI Intro (TTS)</div>
+        <select id="aiStyle" class="input" >
+          <option value="confident">Confident — Short</option>
+          <option value="emotional">Emotional — Warm</option>
+          <option value="funny">Funny — Casual</option>
+          <option value="developer">Developer — Techy</option>
+        </select>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" id="playAiBtn">Play AI Intro</button>
+          <button class="ghost" id="stopAiBtn">Stop</button>
+        </div>
+        <div class="sep"></div>
+
+        <div class="small">AI Summary Versions</div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="ghost" id="aiShort">Short</button>
+          <button class="ghost" id="aiLong">Long</button>
+          <button class="ghost" id="aiFunny">Funny</button>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div>
+        <div class="small">Export / Share</div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn" id="printBtn">Print / Save PDF</button>
+          <button class="ghost" id="screenshotBtn">Screenshot (PNG)</button>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div>
+        <div class="small">Audio / SFX</div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="ghost" id="beepBtn">Beep</button>
+          <button class="ghost" id="boomBtn">Boom</button>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div>
+        <small class="muted">Tip: if your device lags, set Performance → Low and disable some effects.</small>
+      </div>
+    </aside>
+
+    <!-- MAIN WRAP CONTENT -->
+    <main class="main" id="mainCard">
+
+      <div class="lightning" aria-hidden="true"></div>
+      <div class="holoScan" aria-hidden="true"></div>
+
+      <div class="wrapTitle">
+        <h1>🔥 ULTRA YEARLY WRAP — 2025</h1>
+        <div class="subtitle">All effects ON. Final form — overkill mode engaged.</div>
+      </div>
+
+      <div class="cardGrid">
+        <div class="card">
+          <h4>🚀 Skills You Leveled Up</h4>
+          <p id="skillsText">• HTML/CSS/JS/Java • React & Backend • Debugging • UI/UX • Teaching</p>
+        </div>
+
+        <div class="card">
+          <h4>🎨 Creative Projects</h4>
+          <p id="projectsText">Barber website, Paylink (Savings), Church UIs, Telegram Tutorial, Logos, PDFs, Mockups</p>
+        </div>
+
+        <div class="card">
+          <h4>⚡ Challenges You Destroyed</h4>
+          <p id="challengesText">React import hell, Java advanced tasks, PDF creation errors, diagrams, hard assignments.</p>
+        </div>
+
+        <div class="card">
+          <h4>🌟 Next Year Energy</h4>
+          <p id="nextText">Bigger apps, more confidence, faster development, teaching & growing the community.</p>
+        </div>
+      </div>
+
+      <!-- HUD mini -->
+      <div style="position:absolute; left:18px; bottom:16px; z-index:20; pointer-events:auto">
+        <div style="background:rgba(0,0,0,0.45); padding:8px 12px; border-radius:10px; border:1px solid rgba(0,255,200,0.04)">
+          <div style="font-size:12px;color:#cffff2">ENERGY</div>
+          <div style="font-weight:800; font-size:20px; color:var(--neon2)">MAX</div>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <div class="perf" id="perfBadge">Perf: High</div>
+
+  <!-- -------------- SCRIPTS: Visuals, Audio, AI TTS, Export -------------- -->
+  <script>
+  /* ========= PERFORMANCE MODE ========= */
+  let perfMode = 'high';
+  const perfSelect = document.getElementById('perfSelect');
+  const perfBadge = document.getElementById('perfBadge');
+  perfSelect.addEventListener('change', (e)=>{
+    perfMode = e.target.value;
+    perfBadge.innerText = 'Perf: ' + perfMode.charAt(0).toUpperCase()+perfMode.slice(1);
+    adjustPerformance();
+  });
+
+  function adjustPerformance(){
+    // Simple knobs: reduce star count, matrix density, confetti, etc.
+    if(perfMode === 'low'){
+      matrixDensity = 0.12;
+      starCount = 60;
+      cubeCount = 2;
+      smokeIntensity = 0.06;
+    } else if(perfMode === 'medium'){
+      matrixDensity = 0.25;
+      starCount = 100;
+      cubeCount = 4;
+      smokeIntensity = 0.12;
+    } else {
+      matrixDensity = 0.45;
+      starCount = 160;
+      cubeCount = 7;
+      smokeIntensity = 0.18;
+    }
+    rebuildScene();
+  }
+
+  /* ========= CANVAS: GALAXY / WARP / MATRIX ========= */
+  const galaxyCanvas = document.getElementById('galaxyCanvas');
+  const warpCanvas = document.getElementById('warpCanvas');
+  const matrixCanvas = document.getElementById('matrixCanvas');
+
+  const gctx = galaxyCanvas.getContext('2d');
+  const wctx = warpCanvas.getContext('2d');
+  const mctx = matrixCanvas.getContext('2d');
+
+  function fitCanvas(canvas){
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = rect.height + 'px';
+    return dpr;
+  }
+
+  let starCount = 160;
+  let stars = [];
+  let matrixChars = "アカサタナハマヤラワ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  let drops = [];
+  let matrixDensity = 0.45;
+  let cubeCount = 7;
+  let smokeIntensity = 0.18;
+
+  function rebuildScene(){
+    initGalaxy();
+    initMatrix();
+    createCubes();
+    initSmoke();
+  }
+
+  /* ----- GALAXY: rotating starfield with spiral ----- */
+  function initGalaxy(){
+    const dpr = fitCanvas(galaxyCanvas);
+    const w = galaxyCanvas.width, h = galaxyCanvas.height;
+    stars = [];
+    for(let i=0;i<starCount;i++){
+      stars.push({
+        x: Math.random()*w,
+        y: Math.random()*h,
+        r: Math.random()*1.6 + 0.2,
+        vx: (Math.random()-0.5)*0.02,
+        vy: (Math.random()-0.5)*0.02,
+        hue: 180 + Math.random()*200
+      });
+    }
+  }
+
+  function drawGalaxy(t){
+    gctx.clearRect(0,0,galaxyCanvas.width, galaxyCanvas.height);
+    // subtle gradient swirl
+    const gw = galaxyCanvas.width, gh = galaxyCanvas.height;
+    gctx.save();
+    gctx.globalCompositeOperation = 'lighter';
+    for(let i=0;i<stars.length;i++){
+      const s = stars[i];
+      s.x += s.vx * (1 + Math.sin(t/5000 + i));
+      s.y += s.vy * (1 + Math.cos(t/5000 + i));
+      const g = gctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, 40*s.r);
+      g.addColorStop(0, `hsla(${s.hue},100%,80%,0.9)`);
+      g.addColorStop(0.4, `hsla(${s.hue},80%,60%,0.3)`);
+      g.addColorStop(1, `hsla(${s.hue},60%,20%,0)`);
+      gctx.fillStyle = g;
+      gctx.beginPath(); gctx.arc(s.x, s.y, 6*s.r, 0, Math.PI*2); gctx.fill();
+    }
+    gctx.restore();
+    // galaxy spiral center glow
+    let cx = gw*0.48, cy = gh*0.45;
+    let grad = gctx.createRadialGradient(cx,cy,10,cx,cy,Math.min(gw,gh)/2);
+    grad.addColorStop(0, 'rgba(255,220,180,0.08)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    gctx.fillStyle = grad;
+    gctx.fillRect(0,0,gw,gh);
+  }
+
+  /* ----- WARP: radial tunnel effect ----- */
+  function fitWarp(){
+    fitCanvas(warpCanvas);
+  }
+
+  function drawWarp(t){
+    const w = warpCanvas.width, h = warpCanvas.height;
+    wctx.clearRect(0,0,w,h);
+    // draw concentric rings with perspective
+    wctx.save();
+    wctx.translate(w/2, h/2);
+    for(let i=0;i<80;i++){
+      const z = (i + (t/1200 % 80));
+      const r = (z*20) % (Math.min(w,h));
+      const a = 0.03 + Math.abs(Math.sin((i+t/2000)/4))*0.3;
+      wctx.beginPath();
+      wctx.strokeStyle = `rgba(180,50,255,${0.03 + 0.25*Math.abs(Math.sin(i/6 + t/3000))})`;
+      wctx.lineWidth = 1.2;
+      wctx.arc(0,0,r,0,Math.PI*2);
+      wctx.stroke();
+    }
+    wctx.restore();
+  }
+
+  /* ----- MATRIX RAIN ----- */
+  function initMatrix(){
+    const dpr = fitCanvas(matrixCanvas);
+    const w = matrixCanvas.width, h = matrixCanvas.height;
+    const cols = Math.floor(w / (10 * dpr));
+    drops = [];
+    for(let i=0;i<cols;i++){
+      drops[i] = Math.random()*h;
+    }
+  }
+
+  function drawMatrix(){
+    const dpr = window.devicePixelRatio || 1;
+    const w = matrixCanvas.width, h = matrixCanvas.height;
+    mctx.clearRect(0,0,w,h);
+    mctx.fillStyle = 'rgba(0,0,0,0.08)';
+    //density control
+    let density = matrixDensity; // 0 - 1
+    const fontSize = 12 * (dpr/1);
+    mctx.font = fontSize + "px monospace";
+    for(let i=0;i<drops.length;i++){
+      const text = matrixChars.charAt(Math.floor(Math.random()*matrixChars.length));
+      const x = i * (10 * dpr);
+      mctx.fillStyle = 'rgba(0,255,150,' + (0.12 + Math.random()*0.6*density) + ')';
+      mctx.fillText(text, x, drops[i]);
+      if(Math.random() > 0.975* (1-density)) drops[i] = 0;
+      drops[i] += (2 + Math.random()*8) * (1 + density*2);
+      if(drops[i] > h) drops[i] = 0;
+    }
+    // update stat
+    const s = document.getElementById('matrixStat');
+    if(s) s.innerText = 'Cols:' + drops.length + '  Density:' + Math.round(density*100) + '%';
+  }
+
+  /* ----- SMOKE (CSS Canvas mix) ----- */
+  const smokeLayer = document.getElementById('smokeLayer');
+  function initSmoke(){
+    // remove old
+    smokeLayer.innerHTML = '';
+    const p = Math.round(12 * (smokeIntensity * 6));
+    for(let i=0;i<p;i++){
+      const el = document.createElement('div');
+      el.style.position='absolute';
+      el.style.left = Math.random()*100 + 'vw';
+      el.style.top = (60 + Math.random()*30) + 'vh';
+      el.style.width = (200 + Math.random()*600) + 'px';
+      el.style.height = (100 + Math.random()*260) + 'px';
+      el.style.background = 'radial-gradient(closest-side, rgba(200,220,255,0.06), rgba(0,0,0,0))';
+      el.style.filter = 'blur(' + (20 + Math.random()*40) + 'px) saturate(120%)';
+      el.style.opacity = 0.08 + Math.random()*0.12;
+      el.style.transform = 'translateX(-50%)';
+      el.style.borderRadius = '50%';
+      smokeLayer.appendChild(el);
+    }
+  }
+
+  /* ----- CUBES ----- */
+  const cubeWrap = document.getElementById('cubeWrap');
+  function createCubes(){
+    cubeWrap.innerHTML = '';
+    for(let i=0;i<cubeCount;i++){
+      const c = document.createElement('div');
+      c.className = 'cube';
+      c.style.left = (Math.random()*160 - 40) + 'px';
+      c.style.top = (Math.random()*160 - 40) + 'px';
+      c.style.transform = `translate(${Math.random()*60}px, ${Math.random()*60}px)`;
+      c.style.animationDuration = (6 + Math.random()*6) + 's';
+      c.innerHTML = `
+        <div class="face f1">A</div>
+        <div class="face f2">I</div>
+        <div class="face f3">2</div>
+        <div class="face f4">5</div>
+        <div class="face f5">☆</div>
+        <div class="face f6">●</div>
+      `;
+      cubeWrap.appendChild(c);
+    }
+  }
+
+  /* ======== CONFETTI BLAST (DOM particles) ======== */
+  function blastConfetti(){
+    const count = (perfMode === 'low')? 40 : (perfMode === 'medium')? 80 : 160;
+    for(let i=0;i<count;i++){
+      const el = document.createElement('div');
+      el.className = 'confetti2';
+      el.style.position='fixed';
+      el.style.left = (50 + (Math.random()*40-20)) + '%';
+      el.style.top = (40 + (Math.random()*40-20)) + '%';
+      el.style.width = (6 + Math.random()*10) + 'px';
+      el.style.height = (10 + Math.random()*14) + 'px';
+      el.style.background = `hsl(${Math.random()*360},90%,60%)`;
+      el.style.transform = `rotate(${Math.random()*360}deg)`;
+      el.style.opacity = 0.95;
+      el.style.zIndex = 80;
+      document.body.appendChild(el);
+      // animate
+      const tx = (Math.random()*1600 - 800);
+      const ty = (Math.random()*1000 - 400);
+      el.animate([
+        { transform: `translate(0,0) rotate(${Math.random()*360}deg)`, opacity:1},
+        { transform: `translate(${tx}px, ${ty}px) rotate(${Math.random()*720}deg)`, opacity:0}
+      ], {
+        duration: 900 + Math.random()*1000,
+        easing: 'cubic-bezier(.2,.8,.2,1)'
+      });
+      setTimeout(()=>el.remove(), 2200);
+    }
+  }
+
+  /* ======== AUDIO SFX small synthesizer ======== */
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+
+  function playBeep(freq = 600, time = 0.15){
+    try{
+      const ctx = new AudioCtx();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = freq;
+      o.connect(g);
+      g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.01);
+      o.start();
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + time);
+      o.stop(ctx.currentTime + time + 0.02);
+    }catch(e){ console.warn('Audio blocked', e) }
+  }
+
+  function playBoom(){
+    try{
+      const ctx = new AudioCtx();
+      const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+      const g = ctx.createGain();
+      o1.type='sawtooth'; o2.type='sine';
+      o1.frequency.value = 80; o2.frequency.value = 120;
+      o1.connect(g); o2.connect(g);
+      g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.8, ctx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.6);
+      o1.start(); o2.start();
+      o1.stop(ctx.currentTime + 0.7); o2.stop(ctx.currentTime + 0.7);
+    }catch(e){ console.warn(e) }
+  }
+
+  /* ======== AI TTS: SpeechSynthesis ======== */
+  const playAiBtn = document.getElementById('playAiBtn');
+  const stopAiBtn = document.getElementById('stopAiBtn');
+  const aiStyle = document.getElementById('aiStyle');
+
+  function speakText(text, style){
+    if(!('speechSynthesis' in window)){
+      alert('TTS not supported on this browser.');
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    // choose voice heuristically:
+    const voices = speechSynthesis.getVoices();
+    // set voice tone by style
+    if(style === 'confident'){ u.rate=1.0; u.pitch=1.05; }
+    if(style === 'emotional'){ u.rate=0.95; u.pitch=1.2; }
+    if(style === 'funny'){ u.rate=1.15; u.pitch=1.6; }
+    if(style === 'developer'){ u.rate=1.0; u.pitch=0.95; }
+    // prefer a voice with 'en' and 'Male' or first available
+    let v = voices.find(x=> /en/i.test(x.lang) && /male/i.test(x.name)) || voices.find(x=> /en/i.test(x.lang)) || voices[0];
+    if(v) u.voice = v;
+    window.speechSynthesis.speak(u);
+  }
+
+  playAiBtn.addEventListener('click', ()=>{
+    const style = aiStyle.value;
+    let text = '';
+    if(style === 'confident'){
+      text = "Yearly wrap 2025: you levelled up, shipped real projects, taught others, and crushed the hardest problems. Get ready — next year is bigger.";
+    } else if(style === 'emotional'){
+      text = "This year you learned more than lines of code — you built confidence, helped others, and turned challenges into victories. Carry that light forward.";
+    } else if(style === 'funny'){
+      text = "Congrats, coder! You debugged more bugs than a bug zapper. You shipped projects, brewed coffee, and still found time to flex. More code, less sleep, more wins.";
+    } else {
+      text = "System report: modules upgraded. Frontend, backend, Java, React, and automation show increased efficiency. Recommendation: scale and deploy.";
+    }
+    speakText(text, style);
+  });
+
+  stopAiBtn.addEventListener('click', ()=>window.speechSynthesis.cancel());
+
+  /* ======== AI Summary Buttons (generate variations into cards) ======== */
+  document.getElementById('aiShort').addEventListener('click', ()=>{
+    document.getElementById('skillsText').innerText = '• Code • Debug • Ship';
+    playBeep(900,0.12);
+  });
+  document.getElementById('aiLong').addEventListener('click', ()=>{
+    document.getElementById('skillsText').innerText = '• Deepened Java, React, Back-end logic • Built Paylink saving flows • Taught Telegram freshers • Created advanced PDFs & UIs';
+    playBeep(680,0.12);
+  });
+  document.getElementById('aiFunny').addEventListener('click', ()=>{
+    document.getElementById('skillsText').innerText = '• Debugged like a boss • Turned bugs into features • Coffee-fueled coding marathons';
+    playBeep(1200,0.08);
+  });
+
+  /* ======== EXPORT: Print & Screenshot ======== */
+  document.getElementById('printBtn').addEventListener('click', ()=>{
+    // hide heavy layers for print
+    const layers = document.querySelectorAll('.layer, .perf, #matrixPanel, .cubeWrap');
+    layers.forEach(l=> l.style.display = 'none');
+    setTimeout(()=>{ window.print(); layers.forEach(l=> l.style.display = '') }, 300);
+  });
+
+  document.getElementById('screenshotBtn').addEventListener('click', async ()=>{
+    try{
+      // use html2canvas style approach: draw mainCard into canvas (simple)
+      const node = document.getElementById('mainCard');
+      const rect = node.getBoundingClientRect();
+      const dest = document.createElement('canvas');
+      const dpr = window.devicePixelRatio || 1;
+      dest.width = rect.width * dpr; dest.height = rect.height * dpr;
+      const ctx = dest.getContext('2d');
+      // fill background
+      ctx.fillStyle = '#010013'; ctx.fillRect(0,0,dest.width, dest.height);
+      // draw simplified text snapshot
+      ctx.scale(dpr, dpr);
+      ctx.font = '18px Poppins';
+      ctx.fillStyle = '#fff';
+      ctx.fillText('ULTRA YEARLY WRAP 2025 (screenshot snapshot)', 18, 38);
+      // fallback: open canvas as image
+      const data = dest.toDataURL('image/png');
+      const w = window.open('', '_blank');
+      if(w){ w.document.write(`<img src="${data}" style="max-width:100%"/>`); } else {
+        alert('Popup blocked — allow popups to view screenshot.');
+      }
+    }catch(e){ console.warn(e); alert('Screenshot failed: ' + e) }
+  });
+
+  /* ======== UI effect toggles ======== */
+  const effectState = { matrix:true, warp:true, galaxy:true, smoke:true, cubes:true };
+  function toggleEffect(name){
+    effectState[name] = !effectState[name];
+    document.querySelectorAll(`[data-toggle="${name}"]`).forEach(b=>{
+      b.style.opacity = effectState[name]? 1 : 0.4;
+    });
+    applyEffects();
+  }
+  function applyEffects(){
+    // matrix
+    document.getElementById('matrixLayer').style.display = effectState.matrix ? 'block' : 'none';
+    document.getElementById('warpLayer').style.display = effectState.warp ? 'block' : 'none';
+    document.getElementById('galaxyLayer').style.display = effectState.galaxy ? 'block' : 'none';
+    document.getElementById('smokeLayer').style.display = effectState.smoke ? 'block' : 'none';
+    document.getElementById('cubeWrap').style.display = effectState.cubes ? 'block' : 'none';
+  }
+  document.querySelectorAll('[data-toggle]').forEach(b=>{
+    b.style.cursor='pointer';
+  });
+
+  document.getElementById('blastConfettiBtn').addEventListener('click', blastConfetti);
+
+  /* ======== SFX Buttons ======== */
+  document.getElementById('beepBtn').addEventListener('click', ()=>playBeep(900,0.12));
+  document.getElementById('boomBtn').addEventListener('click', ()=>{ playBoom(); blastConfetti(); });
+
+  /* ======== BOOT: fit canvases, init scene ======== */
+  function resizeAll(){
+    fitCanvas(galaxyCanvas);
+    fitCanvas(warpCanvas);
+    fitCanvas(matrixCanvas);
+    initGalaxy(); initMatrix(); createCubes(); initSmoke();
+  }
+  window.addEventListener('resize', ()=> resizeAll());
+  // initial
+  adjustPerformance();
+  applyEffects();
+
+  /* ======== ANIMATION LOOP ======== */
+  let lastTime = 0;
+  function loop(t){
+    const dt = t - lastTime; lastTime = t;
+    // draw scenes
+    drawGalaxy(t);
+    drawWarp(t);
+    drawMatrix();
+    // small parallax will handled by CSS transforms maybe
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  /* ======== INITIALIZE small elements ======== */
+  // add default confetti CSS class for DOM confetti
+  const style = document.createElement('style');
+  style.innerHTML = `
+    .confetti2{ border-radius:2px; transform-origin:center; }
+  `;
+  document.head.appendChild(style);
+
+  /* ======== INITIAL REBUILD ======== */
+  rebuildScene();
+
+  /* ======== BONUS: keyboard shortcuts ======== */
+  window.addEventListener('keydown', (e)=>{
+    if(e.key === 'c'){ blastConfetti(); }
+    if(e.key === 'm'){ toggleEffect('matrix'); }
+    if(e.key === 'w'){ toggleEffect('warp'); }
+    if(e.key === 'g'){ toggleEffect('galaxy'); }
+    if(e.key === 's'){ toggleEffect('smoke'); }
+    if(e.key === 'b'){ playBoom(); }
+  });
+
+  /* ======== small UX touches: click anywhere to beep lightly ======== */
+  document.body.addEventListener('click', ()=>{ if(perfMode!=='low') playBeep(550 + Math.random()*600, 0.06) }, {passive:true});
+
+  </script>
+
+</body>
+</html>
